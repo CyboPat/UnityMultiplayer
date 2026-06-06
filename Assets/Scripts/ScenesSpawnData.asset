@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3c04236878372e47b1545b61ef9192c, type: 3}
+  m_Name: ScenesSpawnData
+  m_EditorClassIdentifier: Assembly-CSharp::ScenesSpawnData
+  scenes:
+  - sceneName: sceneLevel01
+    spawnPoints:
+    - position: {x: -4, y: 3, z: -3}
+      rotationEuler: {x: 0, y: 45, z: 0}
+    - position: {x: 4, y: 5, z: -5}
+      rotationEuler: {x: 0, y: 0, z: 0}
+    - position: {x: -2, y: 6, z: 4}
+      rotationEuler: {x: 0, y: 20, z: 0}
+    - position: {x: 5, y: 2, z: 2}
+      rotationEuler: {x: 0, y: 0, z: 0}
+    - position: {x: -3, y: 7, z: 2}
+      rotationEuler: {x: 0, y: 90, z: 0}
+    - position: {x: 1, y: 10, z: 5}
+      rotationEuler: {x: 0, y: 60, z: 0}
+    - position: {x: -5, y: 15, z: 5}
+      rotationEuler: {x: 0, y: 30, z: 0}
+    - position: {x: 3, y: 12, z: 3}
+      rotationEuler: {x: 0, y: 0, z: 0}
