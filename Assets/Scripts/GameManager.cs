@@ -110,20 +110,10 @@ public class GameManager : NetworkBehaviour
         foreach (PlayerNetwork player in players)
         {
             player.UpdateCameraState();
+            player.UpdateNameLabelVisibility();
         }
     }
 
-    /*
-    [ClientRpc]
-    public void ReturnToLobbyClientRpc()
-    {
-        if (IsServer)
-            return;
-
-        NetworkManager.Singleton.Shutdown();
-        UnityEngine.SceneManagement.SceneManager.LoadScene("sceneLobby");
-    }
-    */
 
     [ClientRpc]
     public void ReturnToLobbyClientRpc()

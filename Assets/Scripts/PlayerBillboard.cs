@@ -2,35 +2,21 @@ using UnityEngine;
 
 public class PlayerBillboard : MonoBehaviour
 {
-    private Camera targetCamera;
+    private static Camera targetCamera;
 
-
-    private void Update()
+    public static void SetTargetCamera(Camera camera)
     {
-        if (targetCamera == null)
-        {
-            FindTargetCamera();
-        }
-
-        if (targetCamera == null)
-            return;
-
-        Vector3 targetPos = targetCamera.transform.position;
-
-        // pouze Y rotace, aby se popisek nepřeklápěl nahoru/dolů 
-        targetPos.y = transform.position.y;
-
-        transform.LookAt(targetPos);
-        transform.Rotate(0f, 180f, 0f);
+        targetCamera = camera;
     }
 
-
-    private void FindTargetCamera()
+    private void LateUpdate()
     {
-        if (PlayerNetwork.LocalInstance == null)
+        if (targetCamera == null)
             return;
 
-        targetCamera =
-            PlayerNetwork.LocalInstance.GetComponentInChildren<Camera>(true);
+        transform.rotation = Quaternion.LookRotation(
+            transform.position - targetCamera.transform.position,
+            Vector3.up
+        );
     }
 }

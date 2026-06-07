@@ -23,22 +23,6 @@ public class LobbySpawnManager : NetworkBehaviour
         Instance = this;
     }
 
-    /*
-    private void Start()
-    {
-        NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnected;
-    }
-    */
-
-    /*
-    public override void OnDestroy()
-    {
-        if (NetworkManager.Singleton != null)
-        {
-            NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnected;
-        }
-    }
-    */
 
     public override void OnDestroy()
     {
@@ -68,14 +52,6 @@ public class LobbySpawnManager : NetworkBehaviour
         );
     }
 
-    /*
-    public override void OnNetworkSpawn()
-    {
-        Countdown.OnValueChanged += OnCountdownChanged;
-
-        OnCountdownChanged(0, Countdown.Value);
-    }
-    */
 
     public override void OnNetworkSpawn()
     {
@@ -95,12 +71,6 @@ public class LobbySpawnManager : NetworkBehaviour
         OnCountdownChanged(0, Countdown.Value);
     }
 
-    /*
-    public override void OnNetworkDespawn()
-    {
-        Countdown.OnValueChanged -= OnCountdownChanged;
-    }
-    */
 
     public override void OnNetworkDespawn()
     {
@@ -150,7 +120,6 @@ public class LobbySpawnManager : NetworkBehaviour
 
         GameManager.Instance.SetPlaying();
 
-        Debug.Log("LOAD LEVEL01");
         NetworkManager.Singleton.SceneManager.LoadScene("sceneLevel01", LoadSceneMode.Single);
         countdownCoroutine = null;
     }
@@ -168,18 +137,6 @@ public class LobbySpawnManager : NetworkBehaviour
     }
 
 
-    /*
-    private void OnClientDisconnected(ulong clientId)
-    {
-        FreeSpawn(clientId);
-
-        if (!AreAllPlayersReady())
-        {
-            //StopGameCountdown();
-        }
-    }
-    */
-
     private void OnClientDisconnected(ulong clientId)
     {
         if (!IsServer)
@@ -193,26 +150,6 @@ public class LobbySpawnManager : NetworkBehaviour
         }
     }
 
-    /*
-    public bool TryAssignSpawn(ulong clientId, out int spawnIndex)
-    {
-        for (int i = 0; i < spawnPoints.Length; i++)
-        {
-            if (!occupiedSpawns.ContainsValue(i))
-            {
-                occupiedSpawns[clientId] = i;
-                spawnIndex = i;
-
-                // Debug.Log($"Client {clientId} -> Spawn {i}");
-
-                return true;
-            }
-        }
-
-        spawnIndex = -1;
-        return false;
-    }
-    */
 
     public bool TryAssignSpawn(ulong clientId, out int spawnIndex)
     {

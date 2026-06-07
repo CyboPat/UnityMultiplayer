@@ -20,7 +20,7 @@ public class PauseUI : MonoBehaviour
 
     public void ResetUI()
     {
-        initialized = false;
+        Debug.Log($"PauseUI.ResetUI {gameObject.name}");
 
         if (hud != null)
             hud.SetActive(false);
@@ -33,6 +33,11 @@ public class PauseUI : MonoBehaviour
 
         if (txtMenuInfo != null)
             txtMenuInfo.text = "";
+
+        Debug.Log($"HUD={hud.activeSelf}");
+        Debug.Log($"Pause={menuPause.activeSelf}");
+        Debug.Log($"Info={menuInfo.activeSelf}");
+
     }
 
 
@@ -64,7 +69,6 @@ public class PauseUI : MonoBehaviour
 
     private void OnGameStateChanged(GameState oldState, GameState newState)
     {
-        //Debug.Log($"PauseUI: {oldState} -> {newState}");
 
         switch (newState)
         {
@@ -81,10 +85,6 @@ public class PauseUI : MonoBehaviour
                 break;
 
             case GameState.Paused:
-
-                Debug.Log(
-                     $"LOCAL={PlayerNetwork.LocalInstance?.OwnerClientId} | " +
-                     $"PAUSEDBY={GameManager.Instance.PausedByName.Value}");
 
                 if (PlayerNetwork.LocalInstance != null && GameManager.Instance.PausedByClientId.Value == PlayerNetwork.LocalInstance.OwnerClientId)
                 {
@@ -104,5 +104,4 @@ public class PauseUI : MonoBehaviour
                 break;
         }
     }
-
 }

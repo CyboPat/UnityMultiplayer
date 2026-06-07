@@ -24,11 +24,9 @@ public class NetworkManagerUI : MonoBehaviour
     [SerializeField] private Button btnDisconnect;
     [SerializeField] private RawImage imgBG;
     [SerializeField] private GameObject gameManagerPrefab;
-    //[SerializeField] private PauseUI pauseUI;
 
     private bool isConnecting;
     private bool disconnectByUser;
-
     private bool returningToLobby;
 
 
@@ -69,25 +67,6 @@ public class NetworkManagerUI : MonoBehaviour
 
         });
 
-        /*
-        // JOIN
-        btnJoin.onClick.AddListener(() =>
-        {
-            ResetGameUI();
-
-            isConnecting = true;
-            disconnectByUser = false;
-
-            txtNetInfo.text = "Connecting to: " + inpIP.text + ":7777";
-            HideAllUI();
-
-            UnityTransport transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
-            transport.SetConnectionData(inpIP.text.Trim(), 7777);
-            PlayerPrefs.SetString("PlayerName", inpName.text.Trim());
-            bool ok = NetworkManager.Singleton.StartClient();
-            Debug.Log($"StartClient={ok}");
-        });
-        */
 
         // JOIN
         btnJoin.onClick.AddListener(() =>
@@ -250,7 +229,7 @@ public class NetworkManagerUI : MonoBehaviour
     private void OnClientDisconnected(ulong clientId)
     {
 
-        if (!NetworkManager.Singleton.IsServer && clientId == NetworkManager.ServerClientId)
+        if (!NetworkManager.Singleton.IsServer)
         {
             StartCoroutine(ClientLostServerCoroutine());
             return;
@@ -312,17 +291,7 @@ public class NetworkManagerUI : MonoBehaviour
         btnDisconnect.gameObject.SetActive(true);
     }
 
-    /*
-    public void ShowDisconnectedUI()
-    {
-        imgBG.gameObject.SetActive(true);
-        btnHost.gameObject.SetActive(true);
-        inpName.gameObject.SetActive(true);
-        inpIP.gameObject.SetActive(true);
-        btnJoin.gameObject.SetActive(true);
-        btnDisconnect.gameObject.SetActive(false);
-    }
-    */
+
     public void ShowDisconnectedUI()
     {
         imgBG.gameObject.SetActive(true);
@@ -378,6 +347,8 @@ public class NetworkManagerUI : MonoBehaviour
 
     private IEnumerator ClientLostServerCoroutine()
     {
+        Debug.Log("ClientLostServerCoroutine START");
+
         returningToLobby = true;
 
         if (NetworkManager.Singleton != null &&
@@ -387,13 +358,12 @@ public class NetworkManagerUI : MonoBehaviour
         }
 
         yield return null;
-        yield return null;
 
         SceneManager.LoadScene("sceneLobby");
 
-        yield return null;
-
         ResetGameUI();
+
+        yield return null;
 
         isConnecting = false;
         disconnectByUser = false;
@@ -406,4 +376,6 @@ public class NetworkManagerUI : MonoBehaviour
 
         returningToLobby = false;
     }
+
+
 }

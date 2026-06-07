@@ -33,6 +33,8 @@ public class PlayerNetwork : NetworkBehaviour
 
     private float currentSpeed;
 
+    private bool sceneSpawnReady;
+
 
     private void Awake()
     {
@@ -45,12 +47,6 @@ public class PlayerNetwork : NetworkBehaviour
 
             playerCamera.SetActive(false);
 
-            AudioListener audioListener = playerCamera.GetComponent<AudioListener>();
-
-            if (audioListener != null)
-            {
-                audioListener.enabled = false;
-            }
         }
         else
         {
@@ -69,6 +65,7 @@ public class PlayerNetwork : NetworkBehaviour
         if (nameLabel != null)
         {
             nameLabel.text = PlayerName.Value.ToString();
+            nameLabel.enabled = false;
         }
 
         if (IsOwner)
@@ -77,6 +74,17 @@ public class PlayerNetwork : NetworkBehaviour
 
             // počáteční rychlost letadla
             currentSpeed = startSpeed;
+
+            // nastaví kameru pro billboard popisků
+            if (playerCamera != null)
+            {
+                Camera cam = playerCamera.GetComponent<Camera>();
+
+                if (cam != null)
+                {
+                    PlayerBillboard.SetTargetCamera(cam);
+                }
+            }
 
             string name = PlayerPrefs.GetString("PlayerName", "Player").Trim();
             SendPlayerNameServerRpc(name);
@@ -99,8 +107,9 @@ public class PlayerNetwork : NetworkBehaviour
             StartCoroutine(AssignSpawnCoroutine());
         }
 
+        sceneSpawnReady = false;
         UpdateCameraState();
-        //DebugAudioListeners("AFTER UpdateCameraState");
+        UpdateNameLabelVisibility();
 
     }
 
@@ -119,18 +128,13 @@ public class PlayerNetwork : NetworkBehaviour
         {
             SpawnIndex.Value = spawnIndex;
 
-            /*
-            transform.position = LobbySpawnManager.Instance.GetSpawnPosition(spawnIndex);
-            transform.rotation = LobbySpawnManager.Instance.GetSpawnRotation(spawnIndex);
-            */
-
             Vector3 pos = LobbySpawnManager.Instance.GetSpawnPosition(spawnIndex);
             Quaternion rot = LobbySpawnManager.Instance.GetSpawnRotation(spawnIndex);
 
-            // zvednutí
+            // zvednutí v lobby
             pos.y += 1.15f;
 
-            // otočení o 180°
+            // otočení o 180° v lobby
             rot *= Quaternion.Euler(0f, 180f, 0f);
 
             transform.SetPositionAndRotation(pos, rot);
@@ -153,6 +157,7 @@ public class PlayerNetwork : NetworkBehaviour
             LocalInstance = null;
         }
         SpawnIndex.OnValueChanged -= OnSpawnIndexChanged;
+
     }
 
 
@@ -172,6 +177,7 @@ public class PlayerNetwork : NetworkBehaviour
 
     private void Update()
     {
+
         if (!IsOwner)
             return;
 
@@ -267,6 +273,8 @@ public class PlayerNetwork : NetworkBehaviour
 
         FlyServerRpc(moveAmount, rotationAmount);
     }
+
+
     public void ResumeGame()
     {
         SetPauseServerRpc(false);
@@ -343,8 +351,20 @@ public class PlayerNetwork : NetworkBehaviour
             return;
 
         transform.SetPositionAndRotation(position, rotation);
+
+        SceneSpawnFinishedClientRpc();
     }
 
+
+    [ClientRpc]
+    private void SceneSpawnFinishedClientRpc()
+    {
+        if (!IsOwner)
+            return;
+
+        sceneSpawnReady = true;
+        UpdateCameraState();
+    }
 
     public void UpdateCameraState()
     {
@@ -353,17 +373,11 @@ public class PlayerNetwork : NetworkBehaviour
 
         bool enableCamera =
             IsOwner &&
+            sceneSpawnReady &&
             GameManager.Instance != null &&
             !GameManager.Instance.IsLobby;
 
         playerCamera.SetActive(enableCamera);
-
-        AudioListener audioListener = playerCamera.GetComponent<AudioListener>();
-
-        if (audioListener != null)
-        {
-            audioListener.enabled = enableCamera;
-        }
     }
 
 
@@ -374,29 +388,21 @@ public class PlayerNetwork : NetworkBehaviour
         transform.position += moveAmount;
     }
 
-    /*
-    private void DebugAudioListeners(string label)
+
+    public void UpdateNameLabelVisibility()
     {
-        AudioListener[] listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Include);
+        if (nameLabel == null)
+            return;
 
-        int activeEnabledCount = 0;
-
-        foreach (AudioListener listener in listeners)
+        if (GameManager.Instance == null)
         {
-            if (listener.enabled && listener.gameObject.activeInHierarchy)
-                activeEnabledCount++;
+            nameLabel.enabled = false;
+            return;
         }
 
-        Debug.Log($"ACTIVE AUDIO LISTENERS {label}: {activeEnabledCount}");
-
-        foreach (AudioListener listener in listeners)
-        {
-            Debug.Log(
-                $"Listener on: {listener.gameObject.name} | " +
-                $"activeSelf={listener.gameObject.activeSelf} | " +
-                $"activeInHierarchy={listener.gameObject.activeInHierarchy} | " +
-                $"enabled={listener.enabled}");
-        }
+        nameLabel.enabled =
+            !GameManager.Instance.IsLobby &&
+            !IsOwner;
     }
-    */
+
 }
